@@ -1,33 +1,11 @@
 import { useState } from "react";
 
-// Define the available rewards.
-// The id must match the ids in Code.gs (cookies, main, coffee, percent).
-// The server decides the real cost, so pointsNeeded here only controls what is shown.
+// Rewards shown to customers who have enough points. Display only: nothing here can be redeemed.
 const rewards = [
-  {
-    id: "coffee",
-    name: "Free Coffee",
-    pointsNeeded: 500,
-    message: "Enjoy your free coffee!",
-  },
-  {
-    id: "main",
-    name: "Free Main Course (Please inform the cashier what you'd want.)",
-    pointsNeeded: 300,
-    message: "Enjoy your free main course!",
-  },
-  {
-    id: "percent",
-    name: "30% Off",
-    pointsNeeded: 1000,
-    message: "Your 30% discount has been applied!",
-  },
-  {
-    id: "cookies",
-    name: "Free Cookies",
-    pointsNeeded: 200,
-    message: "Enjoy your free cookies!",
-  },
+  { name: "Free Cookies", pointsNeeded: 200 },
+  { name: "Free Main Course (Please inform the cashier what you'd want.)", pointsNeeded: 300 },
+  { name: "Free Coffee", pointsNeeded: 500 },
+  { name: "30% Off", pointsNeeded: 1000 },
 ];
 
 const App = () => {
@@ -39,8 +17,6 @@ const App = () => {
   const [balance, setBalance] = useState(null);
   // State for showing a loading message
   const [loading, setLoading] = useState(false);
-  // State for showing a redemption loading message
-  const [redeeming, setRedeeming] = useState(false);
   // State for showing error messages
   const [error, setError] = useState("");
   // State for the success message
@@ -85,47 +61,6 @@ const App = () => {
     } finally {
       // Hide loading state
       setLoading(false);
-    }
-  };
-
-  /**
-   * Handles the point redemption process (POST request) for a specific reward.
-   * @param {string} rewardId - Which reward to redeem (the server works out the cost).
-   * @param {string} redemptionMessage - A custom message to show upon success.
-   */
-  const handleRedeemReward = async (rewardId, redemptionMessage) => {
-    setRedeeming(true);
-    setError("");
-    setSuccessMessage("");
-
-    try {
-      const response = await fetch(SCRIPT_URL, {
-        method: "POST",
-        // text/plain avoids a browser preflight request that Apps Script cannot answer
-        headers: {
-          "Content-Type": "text/plain;charset=utf-8",
-        },
-        body: JSON.stringify({
-          card: cardNumber.trim(),
-          pin: pin.trim(),
-          reward: rewardId,
-        }),
-      });
-
-      const data = await response.json();
-
-      if (data.message && data.message.includes("successfully")) {
-        // Refresh the balance first, then show the reward message
-        await handleCheckBalance();
-        setSuccessMessage(redemptionMessage);
-      } else {
-        setError(data.message || "Could not redeem that reward.");
-      }
-    } catch (err) {
-      console.error("Error redeeming points:", err);
-      setError("An error occurred. Please try again later.");
-    } finally {
-      setRedeeming(false);
     }
   };
 
@@ -183,11 +118,6 @@ const App = () => {
               <div className="bg-green-100 text-green-800 p-4 rounded-lg w-full mb-4">
                 <p className="text-lg font-medium">{successMessage}</p>
               </div>
-              {error && (
-                <div className="bg-red-100 text-red-800 p-4 rounded-lg w-full mb-4">
-                  <p className="text-lg font-medium">{error}</p>
-                </div>
-              )}
               <div className="bg-green-100 text-green-800 p-4 rounded-lg w-full">
                 <p className="text-lg font-medium">Your current balance is:</p>
                 <p className="text-5xl font-extrabold mt-2 tracking-wide">
@@ -195,30 +125,24 @@ const App = () => {
                 </p>
               </div>
 
-              {/* Redeemable Rewards Section */}
+              {/* Redeemable Rewards Section (display only) */}
               <div className="mt-8 space-y-4">
                 <p className="text-gray-600 font-medium text-center">
                   Your Redeemable Rewards
                 </p>
                 {rewards.map(
                   (reward) =>
-                    // Only display the reward if the customer can afford it
+                    // Only list the reward if the customer has enough points
                     balance >= reward.pointsNeeded && (
-                      <button
-                        key={reward.id}
-                        className="w-full px-6 py-3 text-lg font-semibold text-white bg-brand rounded-lg shadow-md hover:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand transition duration-300 transform hover:scale-105"
-                        onClick={() =>
-                          handleRedeemReward(reward.id, reward.message)
-                        }
-                        disabled={redeeming}
+                      <div
+                        key={reward.name}
+                        className="w-full px-6 py-3 text-lg font-semibold text-brand bg-red-50 border border-brand rounded-lg"
                       >
-                        {redeeming
-                          ? "Redeeming..."
-                          : `${reward.name} (${reward.pointsNeeded} Points)`}
-                      </button>
+                        {reward.name} ({reward.pointsNeeded} Points)
+                      </div>
                     )
                 )}
-                {/* Display a message if no rewards can be redeemed */}
+                {/* Message if no rewards are unlocked yet */}
                 {rewards.every((reward) => balance < reward.pointsNeeded) && (
                   <p className="text-gray-500 text-sm">
                     Keep collecting points to unlock rewards!
