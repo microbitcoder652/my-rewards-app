@@ -143,7 +143,7 @@ const App = () => {
         <div className="mb-6 space-y-4">
           <input
             type="text"
-            className="w-full px-4 py-2 text-lg text-gray-700 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-300"
+            className="w-full px-4 py-2 text-lg text-gray-700 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand transition duration-300"
             placeholder="Enter Card Number"
             value={cardNumber}
             onChange={(e) => setCardNumber(e.target.value)}
@@ -155,7 +155,7 @@ const App = () => {
           />
           <input
             type="password"
-            className="w-full px-4 py-2 text-lg text-gray-700 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 transition duration-300"
+            className="w-full px-4 py-2 text-lg text-gray-700 bg-gray-50 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand transition duration-300"
             placeholder="Enter PIN"
             value={pin}
             onChange={(e) => setPin(e.target.value)}
@@ -166,7 +166,7 @@ const App = () => {
             }}
           />
           <button
-            className="w-full px-6 py-3 text-lg font-semibold text-white bg-red-600 rounded-lg shadow-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 transition duration-300 transform hover:scale-105"
+            className="w-full px-6 py-3 text-lg font-semibold text-white bg-brand rounded-lg shadow-md hover:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand transition duration-300 transform hover:scale-105"
             onClick={handleCheckBalance}
             disabled={loading}
           >
@@ -177,7 +177,7 @@ const App = () => {
         {/* Display area for results */}
         <div className="min-h-[100px] flex flex-col items-center justify-center">
           {loading ? (
-            <p className="text-blue-500 text-lg">Loading...</p>
+            <p className="text-brand text-lg">Loading...</p>
           ) : balance !== null ? (
             <div className="w-full">
               <div className="bg-green-100 text-green-800 p-4 rounded-lg w-full mb-4">
@@ -206,7 +206,7 @@ const App = () => {
                     balance >= reward.pointsNeeded && (
                       <button
                         key={reward.id}
-                        className="w-full px-6 py-3 text-lg font-semibold text-white bg-red-600 rounded-lg shadow-md hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 transition duration-300 transform hover:scale-105"
+                        className="w-full px-6 py-3 text-lg font-semibold text-white bg-brand rounded-lg shadow-md hover:bg-brand-dark focus:outline-none focus:ring-2 focus:ring-brand transition duration-300 transform hover:scale-105"
                         onClick={() =>
                           handleRedeemReward(reward.id, reward.message)
                         }
